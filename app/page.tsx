@@ -1,68 +1,81 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+import TopologyScene from "@/components/TopologyScene";
+import CableScene from "@/components/CableScene";
+import SpliceLabScene from "@/components/SpliceLabScene";
+
+type Mode = "topologi" | "kabel" | "lab";
+
+const MODES: Array<{ id: Mode; name: string; desc: string }> = [
+  {
+    id: "topologi",
+    name: "Topologi",
+    desc: "Jelajahi jaringan FTTH: OLT → ODC → ODP → rumah. Klik perangkat untuk fungsinya.",
+  },
+  {
+    id: "kabel",
+    name: "Struktur Kabel",
+    desc: "Bedah kabel 1–32 core: jaket, aramid, tube, dan kode warna tiap serat.",
+  },
+  {
+    id: "lab",
+    name: "Lab Splicing",
+    desc: "Jadi teknisi: jalan (WASD), ambil alat (E), dan selesaikan 8 tahap fusion splicing.",
+  },
+];
 
 export default function Home() {
+  // Selalu 'lab' saat render awal (termasuk SSR) agar tidak hydration mismatch;
+  // query ?mode= dibaca setelah mount.
+  const [mode, setMode] = useState<Mode>("lab");
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("mode");
+    if (q === "topologi" || q === "kabel" || q === "lab") {
+      // Baca ?mode= setelah mount agar HTML SSR/hydration selalu konsisten.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMode(q);
+    }
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex h-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
+      <header className="flex shrink-0 items-center gap-4 border-b border-slate-800 bg-slate-950 px-4 py-2.5">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-amber-400 font-mono text-lg font-black text-slate-950">
+            ≋
+          </span>
+          <div className="leading-tight">
+            <p className="text-sm font-bold tracking-tight">
+              FiberLab <span className="text-amber-400">3D</span>
+            </p>
+            <p className="text-[11px] text-slate-400">Simulasi Fiber Optik Interaktif</p>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        <nav className="ml-2 flex gap-1.5" aria-label="Mode simulasi">
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              onClick={() => setMode(m.id)}
+              className={`rounded-md px-4 py-1.5 text-sm font-semibold transition-colors ${
+                mode === m.id
+                  ? "bg-amber-400 text-slate-950"
+                  : "bg-slate-800/70 text-slate-300 hover:bg-slate-700"
+              }`}
+            >
+              {m.name}
+            </button>
+          ))}
+        </nav>
+        <p className="ml-auto hidden max-w-md text-right text-xs leading-snug text-slate-400 lg:block">
+          {MODES.find((m) => m.id === mode)?.desc}
+        </p>
+      </header>
+
+      <main className="relative min-h-0 flex-1">
+        {mode === "topologi" && <TopologyScene />}
+        {mode === "kabel" && <CableScene />}
+        {mode === "lab" && <SpliceLabScene />}
       </main>
     </div>
   );
